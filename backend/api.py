@@ -1,8 +1,12 @@
 """HTTP API for researchers. It only returns counts."""
+from copy import error
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Literal
+from pathlib import Path
+
+import pandas as pd
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -76,10 +80,21 @@ def interpret_question(body: QuestionRequest):
         with interpreter_lock:  # set up once, on first use
             if "interpreter" not in state:
                 state["interpreter"] = load_interpreter()
+    except Exception as error:
+            print("Interpreter setup failed:", type(error).__name__)
+            raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
+
+    try:
         query = interpret(body.question, *state["interpreter"])
     except ValueError:
         # Model errors can repeat the question, so keep the message general
         raise HTTPException(422, "Could not turn this into a safe cohort query")
-    except Exception:
+    except Exception as error:
+        print("Interpreter call failed:", type(error).__name__)
         raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
     return asdict(query)
+@app.get("/report")
+def report():
+    """Row counts per cleaning rule. Contains no patient data."""
+    path = Path("output/cleaning_report.csv")
+    return pd.read_csv(path).to_dict("records") if path.exists() else []
