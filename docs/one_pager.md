@@ -8,7 +8,7 @@
 
 **Combined queries.** Two large counts can expose one person. Our auditor refuses a group that differs from an earlier released group by 1–9 people (idea from the brief's own question). It cannot stop every combination of three or more; next steps would be query budgets and differential privacy.
 
-**Limits.** Pseudonymised is not anonymous. Identity check and keyword block are not exhaustive. Drug-name cleaning is pattern-based. eGFR unit is an assumption. The AI can misread questions (17/18 on our own, tuned-on test set).
+**Limits.** Pseudonymised is not anonymous. Identity check and keyword block are not exhaustive. The sign-in screen is a demo with no authentication. Drug-name cleaning is pattern-based. eGFR unit is an assumption. The AI can misread questions (17/18 on our own, tuned-on test set).
 
 **Left out, and why.** Fine-tuning (no labelled data; counting must be exact). AI-written queries or cleaning (unpredictable, risky). Accounts and a database server (beyond 24 hours).
 

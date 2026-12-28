@@ -10,7 +10,7 @@ CipherSight turns four raw clinical CSV files into a de-identified dataset that 
 
 **Answer on the given data: 66.** A separate plain-Python calculation on the raw files gives the same number.
 
-![Final interface](docs/screenshots/04_final_interface.png)
+![Front page](docs/screenshots/01_front_page.png)
 
 ## The problem
 
@@ -51,6 +51,8 @@ It writes to `output/`: the private dataset, `rejections.csv` (every row removed
 uvicorn backend.api:app --reload          # terminal 1
 cd frontend; npm install; npm run dev     # terminal 2, then open http://localhost:5173
 ```
+
+**Demo sign-in.** The front page sign-in is a demo. There is no authentication; click **Enter workspace**.
 
 **English questions (optional).** Set a key in the backend terminal before starting it: `$env:GEMINI_API_KEY = "your-key"`. The first question can take several minutes because of the free-tier embedding limit. Everything else works without a key.
 
@@ -136,22 +138,28 @@ Tests expect the CSVs in `data/coherent-clinical-data-csv` by default.
 
 No model was trained or fine-tuned: we had no labelled questions, and counting must be exact code.
 
-## Screenshots, in build order
+## Walkthrough
 
-**1. First correct answer through the API**
-![API](docs/screenshots/01_api_first_answer.png)
+**1. Front page:** the problem, the solution and a demo sign-in.
+![Front page](docs/screenshots/01_front_page.png)
 
-**2. First version of the screen**
-![First screen](docs/screenshots/02_first_interface.png)
+**2. Ask in English, confirm the filters, get the count.** The answer is 66.
+![Question to answer](docs/screenshots/02_question_to_answer.png)
 
-**3. English question to confirmed filters to count**
-![Question to count](docs/screenshots/03_english_question_to_count.png)
+**3. A request for one person’s records is stopped on the server,** before anything reaches the model.
+![Refusal](docs/screenshots/03_request_refused.png)
 
-**4. Final screen:** pipeline timing, retrieved codes and activity log
-![Final](docs/screenshots/04_final_interface.png)
+**4. Differencing attack with 1 person removed:** the auditor blocks the second query.
+![Blocked](docs/screenshots/04_privacy_blocked.png)
 
-**5. A request for one person's records is refused**
-![Refusal](docs/screenshots/05_request_refused.png)
+**5. With 12 people removed,** the difference is large enough, so both counts are released.
+![Released](docs/screenshots/05_privacy_released.png)
+
+**6. Data quality:** rows affected by each cleaning rule.
+![Data quality](docs/screenshots/06_data_quality.png)
+
+**7. All 8 tests pass** on the given data.
+![Tests](docs/screenshots/07_tests_passing.png)
 
 ## Project structure
 
@@ -177,7 +185,7 @@ run.py       one-command pipeline
 
 ## Limits
 
-Pseudonymised data is not fully anonymous, and shifted birth dates remain in the private dataset. The identity check and keyword block are not exhaustive. There are no user accounts. Drug-name cleaning is pattern-based. The AI can misread or wrongly refuse a question.
+Pseudonymised data is not fully anonymous, and shifted birth dates remain in the private dataset. The identity check and keyword block are not exhaustive. There is no authentication: the sign-in page is a demo only, and a real deployment needs accounts and access control. Drug-name cleaning is pattern-based. The AI can misread or wrongly refuse a question.
 
 ## Data source
 

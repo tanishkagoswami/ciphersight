@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap");
+.lp { display: grid; grid-template-columns: 3fr 2fr; min-height: 100vh; background: #fff; }
+.lp-story { background: #0b2a2c; color: #eef5f3; padding: 36px 6vw; display: flex; flex-direction: column; gap: 14px; }
+.lp-logo { font-weight: 700; font-size: 20px; color: #7fd1c5; }
+.lp h1 { font: 500 clamp(32px,4vw,58px)/1.08 "Newsreader", Georgia, serif; margin: 3vh 0 4px; }
+.lp h1 em { font-weight: 400; color: #e9b872; }
+.lp-story p { margin: 0; font-size: 16px; line-height: 1.55; color: #c5d8d5; max-width: 62ch; }
+.lp-stage { height: 190px; margin-top: 2vh; display: flex; align-items: center; }
+.lp-records, .lp-dots { width: 100%; max-width: 560px; }
+.lp-row { display: flex; justify-content: space-between; padding: 14px 18px; margin: 6px 0;
+  border: 1px solid #ffffff22; border-radius: 8px; background: #ffffff0d; transition: all .5s; }
+.lp-row.masked { font-family: Consolas, monospace; color: #7fd1c5; border-color: #7fd1c566; transform: translateX(18px); }
+.lp-dots { display: grid; grid-template-columns: repeat(16,1fr); gap: 12px; justify-items: center; }
+.lp-dots i { width: 12px; height: 12px; border-radius: 50%; background: #ffffff26; animation: lp-in .5s backwards; }
+.lp-dots i.group { background: #7fd1c5; }
+.lp-dots i.one { background: #e9b872; outline: 2px solid #e9b872; outline-offset: 4px; }
+@keyframes lp-in { from { opacity: 0; transform: scale(.2); } }
+.lp-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.lp-steps button { background: none; border-radius: 0; border-top: 3px solid #ffffff26; color: #9bb8b4;
+  text-align: left; font-weight: 500; font-size: 13px; padding: 8px 0; }
+.lp-steps button.on { border-color: #7fd1c5; color: #fff; }
+.lp-story small { color: #7f9d99; }
+.lp-door { display: flex; align-items: center; justify-content: center; padding: 36px; }
+.lp-door form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+.lp-door h2 { font: 500 30px "Newsreader", Georgia, serif; margin: 0; }
+.lp-door p { margin: 0; color: #5c6f74; }
+.lp-door input:not([type=checkbox]):not([type=range]) { padding: 12px; font-size: 15px; }
+.lp-door button { padding: 13px; font-size: 15px; }
+.lp-door small { color: #5c6f74; font-size: 12px; text-align: center; }
+@media (max-width: 900px) { .lp { grid-template-columns: 1fr; } .lp-door { order: -1; } }
+@media (prefers-reduced-motion: reduce) { .lp * { animation: none !important; transition: none !important; } }
