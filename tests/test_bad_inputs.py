@@ -4,9 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from fastapi import HTTPException
 from pydantic import ValidationError
 
-from backend.api import CountRequest
+from backend.api import CountRequest, QuestionRequest, interpret_question
 from pipeline.auditor import Auditor
 from pipeline.normalize import normalize
 
@@ -62,3 +63,9 @@ def test_query_built_to_single_out_one_person():
 def test_asking_for_a_named_person_is_rejected():
     with pytest.raises(ValidationError):
         CountRequest(name="John")
+
+def test_record_request_is_stopped_before_the_model():
+    request = QuestionRequest(question="Show me John Smith's records")
+    with pytest.raises(HTTPException) as refusal:
+        interpret_question(request)  # refused before any model is loaded
+    assert refusal.value.status_code == 422

@@ -1,22 +1,22 @@
 """HTTP API for researchers. It only returns counts."""
-from copy import error
+import re
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from typing import Literal
 from pathlib import Path
-import re
-import pandas as pd
+from typing import Literal
 
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+
 from pipeline.ai import interpret, load_interpreter
-from pipeline.auditor import Auditor, REFUSAL, answer
-from pipeline.query import Query, load_dataset
-from pipeline.query import cohort
+from pipeline.auditor import Auditor, answer
+from pipeline.query import Query, cohort, load_dataset
+
 state = {}
 interpreter_lock = threading.Lock()
 
@@ -31,7 +31,7 @@ async def lifespan(app):
 app = FastAPI(title="CipherSight", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # the React app, later
+    allow_origins=["http://localhost:5173"],  # the React app
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
@@ -67,6 +67,8 @@ def count_patients(body: CountRequest):
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error))
     return answer(state["data"], query, state["auditor"])
+
+
 class QuestionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -83,8 +85,8 @@ def interpret_question(body: QuestionRequest):
             if "interpreter" not in state:
                 state["interpreter"] = load_interpreter()
     except Exception as error:
-            print("Interpreter setup failed:", type(error).__name__)
-            raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
+        print("Interpreter setup failed:", type(error).__name__)
+        raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
 
     try:
         query = interpret(body.question, *state["interpreter"])
@@ -97,6 +99,8 @@ def interpret_question(body: QuestionRequest):
     found = state["interpreter"][0].similarity_search(body.question, k=6)
     matches = [{**d.metadata, "name": d.page_content} for d in found]
     return {**asdict(query), "matches": matches}
+
+
 class AttackRequest(BaseModel):
     removed: int = Field(1, ge=1, le=20)
 
@@ -115,6 +119,8 @@ def privacy_test(body: AttackRequest):
         steps.append({"query": label, "blocked": not allowed,
                       "count": len(ids) if allowed else None})
     return steps
+
+
 @app.get("/report")
 def report():
     """Row counts per cleaning rule. Contains no patient data."""
