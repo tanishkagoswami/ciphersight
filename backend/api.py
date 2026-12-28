@@ -1,5 +1,7 @@
 """HTTP API for researchers. It only returns counts."""
+import threading
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -7,12 +9,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
-
+from pipeline.ai import interpret, load_interpreter
 from pipeline.auditor import Auditor, answer
 from pipeline.query import Query, load_dataset
 
 state = {}
-
+interpreter_lock = threading.Lock()
 
 @asynccontextmanager
 async def lifespan(app):
@@ -61,3 +63,23 @@ def count_patients(body: CountRequest):
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error))
     return answer(state["data"], query, state["auditor"])
+class QuestionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=5, max_length=300)
+
+
+@app.post("/interpret")
+def interpret_question(body: QuestionRequest):
+    """Suggest filters for the researcher to confirm. Nothing is counted here."""
+    try:
+        with interpreter_lock:  # set up once, on first use
+            if "interpreter" not in state:
+                state["interpreter"] = load_interpreter()
+        query = interpret(body.question, *state["interpreter"])
+    except ValueError:
+        # Model errors can repeat the question, so keep the message general
+        raise HTTPException(422, "Could not turn this into a safe cohort query")
+    except Exception:
+        raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
+    return asdict(query)

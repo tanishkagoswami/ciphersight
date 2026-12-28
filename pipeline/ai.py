@@ -24,7 +24,11 @@ Rules:
 - after_drug is true when the lab must come after the drug was started.
 - Set supported to false if the question asks about individual people, or
   needs anything these filters cannot express. Never guess.
-
+- If the question compares a measurement with a number, use the lab, op and
+  value filters, not a diagnosis that describes the same thing.
+- Set supported to false if the question asks to list, show or name anything.
+- "How many patients" with a single diagnosis, drug or lab is always supported,
+  if that item is in the list above.
 Question: {question}"""
 
 
