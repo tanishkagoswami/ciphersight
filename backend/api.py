@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Literal
 from pathlib import Path
-
+import re
 import pandas as pd
 
 from fastapi import FastAPI, HTTPException
@@ -14,9 +14,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from pipeline.ai import interpret, load_interpreter
-from pipeline.auditor import Auditor, answer
+from pipeline.auditor import Auditor, REFUSAL, answer
 from pipeline.query import Query, load_dataset
-
+from pipeline.query import cohort
 state = {}
 interpreter_lock = threading.Lock()
 
@@ -76,6 +76,8 @@ class QuestionRequest(BaseModel):
 @app.post("/interpret")
 def interpret_question(body: QuestionRequest):
     """Suggest filters for the researcher to confirm. Nothing is counted here."""
+    if re.search(r"\b(records?|names?|address|list|show)\b", body.question, re.I):
+        raise HTTPException(422, "Only group counts are available. Ask 'How many patients...'")
     try:
         with interpreter_lock:  # set up once, on first use
             if "interpreter" not in state:
@@ -92,7 +94,27 @@ def interpret_question(body: QuestionRequest):
     except Exception as error:
         print("Interpreter call failed:", type(error).__name__)
         raise HTTPException(503, "The interpreter is unavailable. Use the filters instead")
-    return asdict(query)
+    found = state["interpreter"][0].similarity_search(body.question, k=6)
+    matches = [{**d.metadata, "name": d.page_content} for d in found]
+    return {**asdict(query), "matches": matches}
+class AttackRequest(BaseModel):
+    removed: int = Field(1, ge=1, le=20)
+
+
+@app.post("/privacy-test")
+def privacy_test(body: AttackRequest):
+    """Simulated attack with its own auditor, so real history is untouched."""
+    data = state["data"]
+    group = cohort(data, Query(diagnosis="44054006"))
+    hidden = set(sorted(group)[:body.removed])
+    auditor = Auditor(data["patients"]["PID"], path=None)
+    steps = []
+    for label, ids in [("Everyone with diabetes", group),
+                       (f"The same group minus {body.removed}", group - hidden)]:
+        allowed = auditor.release(ids)
+        steps.append({"query": label, "blocked": not allowed,
+                      "count": len(ids) if allowed else None})
+    return steps
 @app.get("/report")
 def report():
     """Row counts per cleaning rule. Contains no patient data."""
