@@ -5,6 +5,7 @@
 Dumroo.ai Hackathon 2026 · Problem 3: Mini Clinical Data Platform
 
 CipherSight turns four raw clinical CSV files into a de-identified dataset that researchers can query. It returns group counts only, never records.
+try here:https://ciphersight-deploy.onrender.com/
 
 **Research question:** how many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?
 
